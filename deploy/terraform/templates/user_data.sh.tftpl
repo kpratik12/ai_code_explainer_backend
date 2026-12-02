@@ -79,6 +79,9 @@ fi
 docker compose run --rm --no-deps api alembic upgrade head
 
 docker compose up -d --remove-orphans
+# A single-file bind mount keeps the old Caddyfile after `aws s3 cp` replaces it, and `up -d`
+# does not recreate an unchanged container: restart so Caddy reads the new file.
+docker compose restart caddy
 
 for _ in $(seq 1 30); do
   STATUS=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q api)" 2>/dev/null || echo starting)
