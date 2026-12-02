@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     llm_breaker_open_s: float = Field(default=30.0, gt=0)
     models_config_path: Path = BACKEND_ROOT / "config" / "models.yaml"
     prompt_explain_version: str = "explain.v1"
+    prompt_optimize_version: str = "optimize.v1"
+    # Optimizations return a whole code file, so they get a larger budget than explanations.
+    llm_optimize_max_tokens: int = Field(default=2048, gt=0)
 
     # --- Database (SQLite only) -------------------------------------------
     database_url: str = "sqlite+aiosqlite:///./data/app.db"
@@ -66,6 +69,7 @@ class Settings(BaseSettings):
     # --- Feature flags (default off) ----------------------------------------------
     feature_history: bool = False
     feature_feedback: bool = False
+    feature_optimize_diff: bool = False
 
     @field_validator("cors_allowed_origins", mode="before")
     @classmethod

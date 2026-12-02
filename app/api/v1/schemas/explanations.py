@@ -13,7 +13,8 @@ from app.api.v1.schemas.analysis import (
 )
 from app.services.feedback import FeedbackResult
 from app.services.history import HistoryItem, HistoryPage
-from app.services.results import ExplanationResult
+from app.services.optimize import OptimizationResult
+from app.services.results import ExplanationMeta, ExplanationResult
 
 SESSION_ID_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"
 MAX_MODEL_ID_LENGTH = 128
@@ -48,6 +49,18 @@ class ExplanationMetaSchema(BaseModel):
     prompt_version: str
     cached: bool
     redactions: int
+
+    @classmethod
+    def from_meta(cls, meta: ExplanationMeta, redactions: int) -> "ExplanationMetaSchema":
+        """Map service metadata to the API contract."""
+        return cls(
+            model=meta.model,
+            requested_model=meta.requested_model,
+            fallback_used=meta.fallback_used,
+            prompt_version=meta.prompt_version,
+            cached=meta.cached,
+            redactions=redactions,
+        )
 
 
 class ExplanationResponse(BaseModel):
@@ -139,6 +152,49 @@ class HistoryResponse(BaseModel):
         return cls(
             items=[HistoryItemSchema.from_item(item) for item in page.items],
             next_cursor=page.next_cursor,
+        )
+
+
+class OptimizeRequest(BaseModel):
+    """Which model to ask. `model` must be an enabled ID from GET /models (default if omitted)."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    model: str | None = Field(default=None, min_length=1, max_length=MAX_MODEL_ID_LENGTH)
+
+
+class OptimizationResponse(BaseModel):
+    """An AI-suggested rewrite of an explained snippet. Not verified: it is never executed."""
+
+    explanation_id: str
+    status: Literal["ok", "low_confidence", "degraded"]
+    degraded_reason: (
+        Literal["llm_not_configured", "llm_unavailable", "llm_error", "invalid_output"] | None
+    )
+    language: LanguageName
+    original_code: str = Field(description="The stored code, with secrets redacted.")
+    optimized_code: str | None = Field(
+        description="The suggestion; null when degraded. It parsed and kept every definition."
+    )
+    changes: list[str] = Field(description="What changed, as plain text with inline code.")
+    confidence: Literal["high", "medium", "low"] | None
+    assumptions: list[str]
+    meta: ExplanationMetaSchema
+
+    @classmethod
+    def from_result(cls, result: OptimizationResult) -> "OptimizationResponse":
+        """Map a service result to the API contract."""
+        return cls(
+            explanation_id=result.explanation_id,
+            status=result.status,
+            degraded_reason=result.degraded_reason,
+            language=result.language,
+            original_code=result.original_code,
+            optimized_code=result.optimized_code,
+            changes=list(result.changes),
+            confidence=result.confidence,
+            assumptions=list(result.assumptions),
+            meta=ExplanationMetaSchema.from_meta(result.meta, result.redaction_count),
         )
 
 

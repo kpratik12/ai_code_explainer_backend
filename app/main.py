@@ -20,6 +20,7 @@ from app.llm.adapters.groq import GroqProvider, create_groq_client
 from app.llm.models import BreakerPolicy, ModelRegistry
 from app.llm.prompt_builder import load_prompt
 from app.llm.provider import LLMProvider
+from app.llm.validator import CodeLimits
 from app.services.analyze import AnalyzeService
 from app.services.container import ServiceContainer
 from app.services.explain import CachedExplanation, ExplainService, ExplainSettings
@@ -28,6 +29,7 @@ from app.services.health import HealthService
 from app.services.history import HistoryService
 from app.services.llm_runner import LLMRunner, RetryPolicy
 from app.services.models import ModelCatalogService
+from app.services.optimize import CachedOptimization, OptimizeService, OptimizeSettings
 
 API_TITLE = "Code Explainer API"
 API_VERSION = "1.0.0"
@@ -90,7 +92,9 @@ async def _build_services(
         default_override=settings.llm_default_model,
         require_eval=settings.is_production,
     )
-    load_prompt(settings.prompt_explain_version)  # fail fast on a missing prompt file
+    # Fail fast on a missing prompt file.
+    load_prompt(settings.prompt_explain_version)
+    load_prompt(settings.prompt_optimize_version)
     database = Database(settings.database_url)
     stack.push_async_callback(database.dispose)
     llm = provider or await _groq_provider(settings, stack)
@@ -129,9 +133,28 @@ async def _build_services(
         health=HealthService(database),
         analyze=analyzer,
         explain=explain,
+        optimize=_optimize_service(settings, database, registry, runner),
         history=HistoryService(database, history_enabled=settings.feature_history),
         feedback=FeedbackService(database, clock, feedback_enabled=settings.feature_feedback),
         models=ModelCatalogService(registry),
+    )
+
+
+def _optimize_service(
+    settings: Settings, database: Database, registry: ModelRegistry, runner: LLMRunner | None
+) -> OptimizeService:
+    return OptimizeService(
+        database=database,
+        registry=registry,
+        runner=runner,
+        cache=MemoryCache[CachedOptimization](settings.cache_ttl_seconds),
+        settings=OptimizeSettings(
+            prompt_version=settings.prompt_optimize_version,
+            temperature=settings.llm_temperature,
+            max_tokens=settings.llm_optimize_max_tokens,
+            limits=CodeLimits(max_bytes=settings.max_code_bytes, max_lines=settings.max_code_lines),
+        ),
+        optimize_enabled=settings.feature_optimize_diff,
     )
 
 

@@ -71,8 +71,7 @@ def number_lines(code: str) -> str:
     )
 
 
-def build_explain_prompt(version: str, code: str, analysis: CodeAnalysis) -> Prompt:
-    """Prompt for explaining `code` (which must already be redacted)."""
+def _code_prompt(version: str, code: str, analysis: CodeAnalysis) -> Prompt:
     user = (
         f"<analysis>\n{analysis_facts(analysis)}\n</analysis>\n\n"
         f'<code language="{analysis.language}">\n{number_lines(code)}\n</code>'
@@ -82,6 +81,16 @@ def build_explain_prompt(version: str, code: str, analysis: CodeAnalysis) -> Pro
         system=load_prompt(version),
         messages=(ChatMessage(role="user", content=user),),
     )
+
+
+def build_explain_prompt(version: str, code: str, analysis: CodeAnalysis) -> Prompt:
+    """Prompt for explaining `code` (which must already be redacted)."""
+    return _code_prompt(version, code, analysis)
+
+
+def build_optimize_prompt(version: str, code: str, analysis: CodeAnalysis) -> Prompt:
+    """Prompt for an optimized version of `code` (which must already be redacted)."""
+    return _code_prompt(version, code, analysis)
 
 
 def build_repair_prompt(prompt: Prompt, previous_output: str, errors: Sequence[str]) -> Prompt:

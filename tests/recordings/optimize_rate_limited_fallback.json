@@ -1,0 +1,52 @@
+{
+  "description": "Explain on the default model, which then 429s; the fallback model optimizes.",
+  "responses": {
+    "test/model-a": [
+      {
+        "content": {
+          "sentences": [
+            {
+              "text": "`total` adds up every number in `values` with the built-in `sum`.",
+              "segment_ids": [
+                "seg_1",
+                "seg_2"
+              ],
+              "identifiers": [
+                "total",
+                "values",
+                "sum"
+              ]
+            },
+            {
+              "text": "It then returns `result` to the caller.",
+              "segment_ids": [
+                "seg_3"
+              ],
+              "identifiers": [
+                "result"
+              ]
+            }
+          ],
+          "confidence": "high",
+          "assumptions": []
+        }
+      },
+      {
+        "error": "rate_limited",
+        "retry_after_s": 30
+      }
+    ],
+    "test/model-b": [
+      {
+        "content": {
+          "optimized_code": "def total(values):\n    return sum(values)\n",
+          "changes": [
+            "`total` returns the `sum` of `values` directly instead of storing `result` first."
+          ],
+          "confidence": "high",
+          "assumptions": []
+        }
+      }
+    ]
+  }
+}

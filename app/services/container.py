@@ -10,6 +10,7 @@ from app.services.feedback import FeedbackService
 from app.services.health import HealthService
 from app.services.history import HistoryService
 from app.services.models import ModelCatalogService
+from app.services.optimize import OptimizeService
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +22,7 @@ class ServiceContainer:
     health: HealthService
     analyze: AnalyzeService
     explain: ExplainService
+    optimize: OptimizeService
     history: HistoryService
     feedback: FeedbackService
     models: ModelCatalogService

@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from app.llm.schemas import EXPLANATION_SCHEMA
+from app.llm.schemas import EXPLANATION_SCHEMA, OPTIMIZATION_SCHEMA
 
 
 def _objects(node: object) -> Iterator[dict[str, object]]:
@@ -37,6 +37,24 @@ def test_schema_has_no_refs_and_is_named() -> None:
 
 def test_schema_never_asks_for_line_numbers() -> None:
     text = str(EXPLANATION_SCHEMA.json_schema).lower()
+
+    assert "line" not in text
+    assert "range" not in text
+
+
+def test_optimization_schema_is_strict_flat_and_named() -> None:
+    schema = dict(OPTIMIZATION_SCHEMA.json_schema)
+    objects = list(_objects(schema))
+
+    assert len(objects) == 1
+    assert schema["additionalProperties"] is False
+    assert schema["required"] == ["optimized_code", "changes", "confidence", "assumptions"]
+    assert "$ref" not in str(schema)
+    assert OPTIMIZATION_SCHEMA.name == "code_optimization"
+
+
+def test_optimization_schema_never_asks_for_line_numbers() -> None:
+    text = str(OPTIMIZATION_SCHEMA.json_schema).lower()
 
     assert "line" not in text
     assert "range" not in text

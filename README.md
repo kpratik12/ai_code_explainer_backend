@@ -91,6 +91,7 @@ The API runs on one AWS EC2 instance (Terraform). Its public HTTPS endpoint is a
 | `POST /api/v1/explanations` | Explain code. Body: `code`, plus optional `language` and `model`. An optional `X-Session-Id` header groups history. |
 | `GET /api/v1/explanations` | Session history (keyset pages; needs `X-Session-Id`). Behind `FEATURE_HISTORY`. |
 | `GET /api/v1/explanations/{id}` | One stored result. |
+| `POST /api/v1/explanations/{id}/optimize` | An AI-suggested rewrite of the stored code, for the frontend's diff view. Body: optional `model`. Behind `FEATURE_OPTIMIZE_DIFF`. |
 | `POST /api/v1/explanations/{id}/feedback` | Thumbs up or down, with an optional comment. Behind `FEATURE_FEEDBACK`. |
 | `GET /api/v1/models` | The selectable Groq models, the default, and their live availability. |
 | `POST /api/v1/analyze` | AST segments, symbols and syntax errors only (no LLM). |
@@ -102,6 +103,8 @@ The API runs on one AWS EC2 instance (Terraform). Its public HTTPS endpoint is a
 - any other result is regenerated and replaces it.
 
 See [ADR 0002](docs/adr/0002-one-history-entry-per-request.md).
+
+**Optimize** suggestions are validated before they are returned. The code must parse in the same language, stay within the input limits and still define every function and class. Each listed change may only mention identifiers from the old or new code. The code is never run, so its behaviour is not verified. Suggestions are cached in memory only and are not stored. See [ADR 0003](docs/adr/0003-optimize-suggestions.md).
 
 **Errors** are RFC 9457 `application/problem+json` with a `trace_id`, which is also sent in the `X-Trace-Id` header. If the LLM is unavailable or misbehaves, explain still returns `200` with `status: "degraded"` and the AST analysis.
 
@@ -116,7 +119,7 @@ See [ADR 0002](docs/adr/0002-one-history-entry-per-request.md).
 
 ## Configuration
 
-All configuration comes from environment variables, validated at startup by `Settings`. `.env.example` lists every variable with a comment, and a contract test keeps it in sync. New user-facing features ship behind a `FEATURE_*` flag that defaults to `false`. To show history, set `FEATURE_HISTORY=true` here and `VITE_FEATURE_HISTORY=true` in the frontend.
+All configuration comes from environment variables, validated at startup by `Settings`. `.env.example` lists every variable with a comment, and a contract test keeps it in sync. New user-facing features ship behind a `FEATURE_*` flag that defaults to `false`. To show history, set `FEATURE_HISTORY=true` here and `VITE_FEATURE_HISTORY=true` in the frontend. To show the optimize diff view, set `FEATURE_OPTIMIZE_DIFF=true` here and `VITE_FEATURE_OPTIMIZE=true` in the frontend.
 
 ## Contributing
 

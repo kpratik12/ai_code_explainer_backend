@@ -16,6 +16,7 @@ from app.services.feedback import FeedbackService
 from app.services.health import HealthService
 from app.services.history import HistoryService
 from app.services.models import ModelCatalogService
+from app.services.optimize import OptimizeService
 
 
 def get_container(request: Request) -> ServiceContainer:
@@ -42,6 +43,11 @@ def get_analyze_service(container: Container) -> AnalyzeService:
 def get_explain_service(container: Container) -> ExplainService:
     """The explain use case."""
     return container.explain
+
+
+def get_optimize_service(container: Container) -> OptimizeService:
+    """The optimize use case."""
+    return container.optimize
 
 
 def get_history_service(container: Container) -> HistoryService:

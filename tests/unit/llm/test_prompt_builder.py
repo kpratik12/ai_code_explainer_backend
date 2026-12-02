@@ -7,6 +7,7 @@ from app.llm.prompt_builder import (
     PromptNotFoundError,
     analysis_facts,
     build_explain_prompt,
+    build_optimize_prompt,
     build_repair_prompt,
     load_prompt,
     number_lines,
@@ -25,6 +26,15 @@ def test_explain_prompt_wraps_numbered_code_and_json_facts() -> None:
     assert '<code language="javascript">\n   1 | const a = 1;\n   2 | console.log(a);' in user
     assert user.endswith("</code>")
     assert prompt.system == load_prompt("explain.v1")
+
+
+def test_optimize_prompt_uses_its_own_system_prompt_and_the_same_data_blocks() -> None:
+    prompt = build_optimize_prompt("optimize.v1", CODE, ANALYSIS)
+
+    user = prompt.messages[0].content
+    assert prompt.system == load_prompt("optimize.v1")
+    assert prompt.system != load_prompt("explain.v1")
+    assert user == build_explain_prompt("explain.v1", CODE, ANALYSIS).messages[0].content
 
 
 def test_analysis_facts_lists_segments_definitions_and_calls() -> None:

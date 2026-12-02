@@ -40,6 +40,7 @@ def test_expected_endpoints_exist() -> None:
         ("/api/v1/explanations", "get"),
         ("/api/v1/explanations/{explanation_id}", "get"),
         ("/api/v1/explanations/{explanation_id}/feedback", "post"),
+        ("/api/v1/explanations/{explanation_id}/optimize", "post"),
         ("/api/v1/models", "get"),
         ("/api/v1/analyze", "post"),
     }

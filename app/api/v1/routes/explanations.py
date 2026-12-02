@@ -1,4 +1,4 @@
-"""Explanation endpoints: explain, history, single result, feedback."""
+"""Explanation endpoints: explain, history, single result, optimize, feedback."""
 
 from typing import Annotated
 
@@ -10,6 +10,7 @@ from app.api.v1.deps import (
     get_explain_service,
     get_feedback_service,
     get_history_service,
+    get_optimize_service,
 )
 from app.api.v1.schemas.common import problem_responses
 from app.api.v1.schemas.explanations import (
@@ -18,11 +19,14 @@ from app.api.v1.schemas.explanations import (
     FeedbackRequest,
     FeedbackResponse,
     HistoryResponse,
+    OptimizationResponse,
+    OptimizeRequest,
 )
 from app.core.rate_limit import GLOBAL_SCOPE, explain_limit, feedback_limit, global_limit, limiter
 from app.services.explain import ExplainCommand, ExplainService
 from app.services.feedback import FeedbackCommand, FeedbackService
 from app.services.history import HistoryService
+from app.services.optimize import OptimizeCommand, OptimizeService
 
 router = APIRouter(prefix="/api/v1/explanations", tags=["explanations"])
 
@@ -95,6 +99,34 @@ async def get_explanation(
 ) -> ExplanationResponse:
     """A stored result by ID."""
     return ExplanationResponse.from_result(await service.get(explanation_id))
+
+
+@router.post(
+    "/{explanation_id}/optimize",
+    response_model=OptimizationResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Suggest an optimized version of an explained snippet",
+    description=(
+        "Returns an AI suggestion that parsed in the same language and kept every function and "
+        "class name. It is never executed, so its behaviour is not verified. If the LLM is "
+        'unavailable or its answer fails validation, the response is 200 with `status: "degraded"`'
+        " and no `optimized_code`. 404 while FEATURE_OPTIMIZE_DIFF is off."
+    ),
+    responses=problem_responses(404, 422, 429),
+)
+@limiter.shared_limit(global_limit, scope=GLOBAL_SCOPE)
+@limiter.limit(explain_limit)
+async def create_optimization(
+    request: Request,
+    explanation_id: ExplanationId,
+    body: OptimizeRequest,
+    service: Annotated[OptimizeService, Depends(get_optimize_service)],
+) -> OptimizationResponse:
+    """Suggest an optimized version of the stored code."""
+    result = await service.optimize(
+        OptimizeCommand(explanation_id=explanation_id, model=body.model)
+    )
+    return OptimizationResponse.from_result(result)
 
 
 @router.post(

@@ -567,6 +567,135 @@
         "title": "ModelsResponse",
         "type": "object"
       },
+      "OptimizationResponse": {
+        "description": "An AI-suggested rewrite of an explained snippet. Not verified: it is never executed.",
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "changes": {
+            "description": "What changed, as plain text with inline code.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "degraded_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "llm_not_configured",
+                  "llm_unavailable",
+                  "llm_error",
+                  "invalid_output"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degraded Reason"
+          },
+          "explanation_id": {
+            "title": "Explanation Id",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "javascript"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ExplanationMetaSchema"
+          },
+          "optimized_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The suggestion; null when degraded. It parsed and kept every definition.",
+            "title": "Optimized Code"
+          },
+          "original_code": {
+            "description": "The stored code, with secrets redacted.",
+            "title": "Original Code",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "low_confidence",
+              "degraded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "explanation_id",
+          "status",
+          "degraded_reason",
+          "language",
+          "original_code",
+          "optimized_code",
+          "changes",
+          "confidence",
+          "assumptions",
+          "meta"
+        ],
+        "title": "OptimizationResponse",
+        "type": "object"
+      },
+      "OptimizeRequest": {
+        "additionalProperties": false,
+        "description": "Which model to ask. `model` must be an enabled ID from GET /models (default if omitted).",
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "title": "OptimizeRequest",
+        "type": "object"
+      },
       "ProblemDetails": {
         "additionalProperties": true,
         "description": "RFC 9457 problem details. Extra members (e.g. `errors`, `retry_after`) may appear.",
@@ -1251,6 +1380,84 @@
           }
         },
         "summary": "Rate an explanation",
+        "tags": [
+          "explanations"
+        ]
+      }
+    },
+    "/api/v1/explanations/{explanation_id}/optimize": {
+      "post": {
+        "description": "Returns an AI suggestion that parsed in the same language and kept every function and class name. It is never executed, so its behaviour is not verified. If the LLM is unavailable or its answer fails validation, the response is 200 with `status: \"degraded\"` and no `optimized_code`. 404 while FEATURE_OPTIMIZE_DIFF is off.",
+        "operationId": "create_optimization_api_v1_explanations__explanation_id__optimize_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "explanation_id",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Explanation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Rate limited (see `Retry-After`)"
+          }
+        },
+        "summary": "Suggest an optimized version of an explained snippet",
         "tags": [
           "explanations"
         ]

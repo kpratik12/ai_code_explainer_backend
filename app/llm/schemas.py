@@ -38,6 +38,17 @@ class ExplanationOutput(BaseModel):
     assumptions: list[str]
 
 
+class OptimizationOutput(BaseModel):
+    """What the model must return for an optimized version of the code."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    optimized_code: str
+    changes: list[str]
+    confidence: Confidence
+    assumptions: list[str]
+
+
 def strict_json_schema(model: type[BaseModel]) -> dict[str, object]:
     """Pydantic JSON schema rewritten to satisfy strict structured-output rules."""
     raw = model.model_json_schema()
@@ -70,4 +81,7 @@ def _strictify(node: object, definitions: dict[str, object]) -> object:
 
 EXPLANATION_SCHEMA = JsonSchemaSpec(
     name="code_explanation", json_schema=strict_json_schema(ExplanationOutput)
+)
+OPTIMIZATION_SCHEMA = JsonSchemaSpec(
+    name="code_optimization", json_schema=strict_json_schema(OptimizationOutput)
 )
