@@ -1,6 +1,6 @@
 # AGENTS.md — Code Explainer backend (rules for AI coding agents)
 
-This repository is the **backend** (FastAPI) of Code Explainer. The frontend is a separate repository (`frontend`). For a local full-stack run, clone both side by side (`<dir>/backend`, `<dir>/frontend`).
+This repository is the **backend** (FastAPI) of Code Explainer. The frontend is a separate repository (`frontend`).
 
 These rules are binding for every task in this repository. Part A holds the project-wide rules shared with the frontend repo; Part B holds the backend rules. If two rules conflict, Part A wins.
 
