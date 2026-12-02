@@ -17,9 +17,26 @@ Line ranges always come from the AST, never from the model. The React UI lives i
 | API | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (async), Alembic, tree-sitter |
 | Datastore | SQLite (WAL) via aiosqlite: one file on the `./data` volume. No Redis, no DB server. |
 | LLM | Groq API only (official `groq` SDK). The model allowlist is in `config/models.yaml`, served by `GET /api/v1/models`. Default: `openai/gpt-oss-120b`. |
-| Ops | Docker Compose (local), AWS EC2 + Caddy (online), GitHub Actions |
+| Ops | Docker Compose (local), AWS EC2 + Caddy behind a Cloudflare Worker (online), GitHub Actions |
 
 The API runs as a **single process**.
+
+## Why FastAPI (and not Node.js)
+
+The core of this service is parsing code and checking LLM output against the parse tree. That pushed the choice to Python and FastAPI.
+
+- **Python parses Python the way Python does.** The Python analyzer uses the standard-library `ast` module, the same parser CPython runs. Line ranges, decorators, async functions and new syntax match the real language with no third-party grammar to keep in sync. JavaScript is parsed with tree-sitter, which has first-class Python bindings. In Node.js the situation would be reversed: JavaScript would be native, but Python would depend on a third-party grammar.
+- **One model definition drives validation, the LLM schema and the API contract.** Pydantic v2 models validate requests, generate the strict JSON schemas sent to Groq's structured outputs (`app/llm/schemas.py`), and parse the model's reply. FastAPI turns the same models into `openapi.json`, from which the frontend generates its TypeScript types. In Node.js this needs several libraries wired together, for example zod plus zod-to-json-schema plus an OpenAPI generator.
+- **The validator is the product.** Checking segment IDs, identifiers and sentence counts against the AST is data-heavy logic. Pydantic, `mypy --strict` and pytest/hypothesis cover it well. Evals (`evals/`) live in the same language and reuse the same code.
+- **Async fits the workload.** Requests mostly wait on Groq. FastAPI with one Uvicorn worker handles that concurrency in one process. This matches the SQLite single-writer design: one process, one `asyncio.Lock` for writes. CPU-heavy parsing moves to a thread with `anyio.to_thread`.
+- **The pieces we need are mature in Python.** These are SQLAlchemy 2 async with Alembic migrations, the SQLite online-backup API (`sqlite3.Connection.backup`), the official `groq` SDK, slowapi, and structlog.
+
+The trade-offs:
+
+- The frontend is TypeScript, so the project uses two languages. The generated OpenAPI types close most of that gap.
+- Node.js would let the frontend and backend share code directly, and it starts a little faster.
+
+Neither trade-off outweighs native Python parsing and one Pydantic model doing three jobs.
 
 ## Layout
 
@@ -65,7 +82,7 @@ pre-commit install          # optional hooks: whitespace, YAML, gitleaks, ruff
 
 ## Deploy online
 
-To deploy to AWS EC2 with Caddy and HTTPS, follow [deploy/README.md](deploy/README.md). `deploy/deploy.sh` builds both images. It expects the frontend repository to be cloned next to this one; set `FRONTEND_DIR` to override that.
+The API runs on one AWS EC2 instance (Terraform). Its public HTTPS endpoint is a Cloudflare Worker on `*.workers.dev`. `deploy/deploy.sh` builds and deploys the backend image only; the frontend is hosted separately. Follow [deploy/README.md](deploy/README.md).
 
 ## API (v1)
 
