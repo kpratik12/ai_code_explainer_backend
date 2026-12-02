@@ -48,8 +48,9 @@ CMD_ID="$(aws ssm send-command --region "$REGION" \
 
 aws ssm wait command-executed --region "$REGION" --command-id "$CMD_ID" --instance-id "$INSTANCE" || true
 
-read -r STATUS < <(aws ssm get-command-invocation --region "$REGION" \
-  --command-id "$CMD_ID" --instance-id "$INSTANCE" --query Status --output text)
+# tr: the Windows aws CLI ends output with \r, which would break the comparison below.
+STATUS="$(aws ssm get-command-invocation --region "$REGION" \
+  --command-id "$CMD_ID" --instance-id "$INSTANCE" --query Status --output text | tr -d '\r')"
 aws ssm get-command-invocation --region "$REGION" --command-id "$CMD_ID" --instance-id "$INSTANCE" \
   --query '[StandardOutputContent,StandardErrorContent]' --output text
 

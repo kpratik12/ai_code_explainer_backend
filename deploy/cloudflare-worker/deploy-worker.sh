@@ -3,10 +3,10 @@
 # Needs: node/npx, terraform, and a one-time `npx wrangler login`.
 set -euo pipefail
 
-WORKER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TF_DIR="$WORKER_DIR/../terraform"
+cd "$(dirname "${BASH_SOURCE[0]}")"
+# Relative on purpose: Windows terraform cannot resolve Git Bash's /c/... absolute paths.
+TF_DIR="../terraform"
 WRANGLER="npx --yes wrangler@4"
-cd "$WORKER_DIR"
 
 ORIGIN_URL="$(terraform -chdir="$TF_DIR" output -raw origin_url)"
 
