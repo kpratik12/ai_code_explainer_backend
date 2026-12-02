@@ -3,16 +3,5 @@ region        = "ap-south-1"
 environment   = "production"
 instance_type = "t3.small"
 
-# ---- Free HTTPS URL via CloudFront (https://<id>.cloudfront.net). No domain needed.
-use_cloudfront = true
-domain_name    = ""
-
-# ---- Own domain instead (set use_cloudfront = false):
-# domain_name        = "explain.example.com"
-# acme_email         = "you@example.com"
-# manage_dns         = false   # A) DNS at your registrar; B/C) Route 53 (see dns.tf)
-# create_hosted_zone = false
-# hosted_zone_name   = "example.com"
-
-# Only used without CloudFront. With CloudFront, port 80 is open to CloudFront only.
-allowed_ingress_cidrs = ["0.0.0.0/0"]
+# Frontend origin(s) allowed by CORS (no trailing slash).
+cors_allowed_origins = ["https://explain.example.com"]

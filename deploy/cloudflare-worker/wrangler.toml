@@ -1,0 +1,6 @@
+# Cloudflare Worker that serves the API at https://code-explainer-api.<account-subdomain>.workers.dev.
+# ORIGIN_URL and ORIGIN_VERIFY are set by deploy-worker.sh from Terraform outputs (never committed).
+name = "code-explainer-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true

@@ -11,7 +11,7 @@ models:
     enabled: true
     strict_json_schema: true
     max_output_tokens: 2000
-    eval_grounding: null # set from the eval run; production refuses to start while null or < 0.90
+    eval_grounding: 0.654 # set from the eval run; production refuses to start while null or < 0.90
   - id: openai/gpt-oss-20b
     label: "GPT-OSS 20B · fastest"
     description: "Fastest responses."
@@ -19,7 +19,7 @@ models:
     enabled: true
     strict_json_schema: true
     max_output_tokens: 2000
-    eval_grounding: null
+    eval_grounding: 0.462
   - id: qwen/qwen3.8-27b
     label: "Qwen 3.8 27B · preview"
     description: "Preview model."
@@ -30,4 +30,4 @@ models:
     enabled: true
     strict_json_schema: true
     max_output_tokens: 2000
-    eval_grounding: null
+    eval_grounding: 0.769

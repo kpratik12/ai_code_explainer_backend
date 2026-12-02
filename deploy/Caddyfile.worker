@@ -1,0 +1,40 @@
+# Origin behind the Cloudflare Worker (deploy/cloudflare-worker). Cloudflare serves public HTTPS
+# on *.workers.dev; the Worker calls this origin over HTTP on :80. The security group admits only
+# Cloudflare's ranges, and requests without the Worker's secret X-Origin-Verify header get a 403.
+{
+	auto_https off
+}
+
+:80 {
+	@untrusted not header X-Origin-Verify {$ORIGIN_VERIFY}
+	respond @untrusted "Forbidden" 403
+
+	encode zstd gzip
+
+	# API and health checks go to FastAPI; /metrics and everything else are not exposed.
+	@api path /api/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:8000 {
+			# X-Viewer-IP is set by the Worker from Cloudflare's CF-Connecting-IP. It is trusted
+			# only because the secret header proved the request came from our Worker.
+			header_up X-Real-IP {http.request.header.X-Viewer-IP}
+			header_up -X-Origin-Verify
+			header_up -X-Viewer-IP
+		}
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

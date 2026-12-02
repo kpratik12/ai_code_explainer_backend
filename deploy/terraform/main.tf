@@ -2,19 +2,14 @@ locals {
   name         = "${var.project}-${var.environment}"
   param_path   = "/${var.project}/${var.environment}"
   ecr_registry = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com"
-  site_address = !var.use_cloudfront && var.domain_name != "" ? var.domain_name : ":80"
-  public_url = (
-    var.use_cloudfront ? "https://${one(aws_cloudfront_distribution.app[*].domain_name)}" :
-    var.domain_name != "" ? "https://${var.domain_name}" : "http://${aws_eip.app.public_ip}"
-  )
+  # The Cloudflare Worker calls the origin by hostname (Workers cannot fetch bare IPs).
+  origin_url = "http://${aws_eip.app.public_dns}"
 
-  # Values the host and Caddy need, on top of var.app_config.
+  # Values the app needs, on top of var.app_config. Keys match app/core/config.py.
+  # SSM rejects empty values, so CORS is only written when origins are set.
   derived_config = merge(
-    {
-      CORS_ORIGINS = local.public_url
-      SITE_ADDRESS = local.site_address
-    },
-    var.acme_email != "" ? { ACME_EMAIL = var.acme_email } : {}
+    { APP_ENV = var.app_env },
+    length(var.cors_allowed_origins) > 0 ? { CORS_ALLOWED_ORIGINS = join(",", var.cors_allowed_origins) } : {}
   )
 }
 
@@ -43,27 +38,20 @@ data "aws_subnet" "selected" {
 
 resource "aws_security_group" "app" {
   name        = "${local.name}-app"
-  description = "HTTP/HTTPS to Caddy. No SSH: use SSM Session Manager."
+  description = "HTTP to Caddy from Cloudflare only. No SSH: use SSM Session Manager."
   vpc_id      = data.aws_vpc.default.id
 }
 
-# Direct access (domain / IP mode). In CloudFront mode these are replaced by the CloudFront-only rule in cloudfront.tf.
-resource "aws_vpc_security_group_ingress_rule" "http" {
-  for_each          = var.use_cloudfront ? toset([]) : toset(var.allowed_ingress_cidrs)
+# Only the Cloudflare edge (where the Worker runs) may reach the origin. Caddy additionally
+# rejects requests without the Worker's secret X-Origin-Verify header (see worker.tf).
+resource "aws_vpc_security_group_ingress_rule" "http_cloudflare" {
+  for_each          = toset(var.cloudflare_ipv4_cidrs)
   security_group_id = aws_security_group.app.id
   cidr_ipv4         = each.value
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
-}
-
-resource "aws_vpc_security_group_ingress_rule" "https" {
-  for_each          = var.use_cloudfront ? toset([]) : toset(var.allowed_ingress_cidrs)
-  security_group_id = aws_security_group.app.id
-  cidr_ipv4         = each.value
-  ip_protocol       = "tcp"
-  from_port         = 443
-  to_port           = 443
+  description       = "Cloudflare edge"
 }
 
 resource "aws_vpc_security_group_egress_rule" "all" {
@@ -74,9 +62,10 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 
 # ---------------------------------------------------------------- images, artifacts, logs
 resource "aws_ecr_repository" "app" {
-  for_each             = toset(["api", "web"])
+  for_each             = toset(["api"])
   name                 = "${var.project}-${each.key}"
   image_tag_mutability = "IMMUTABLE"
+  force_delete         = true
 
   image_scanning_configuration {
     scan_on_push = true
@@ -101,7 +90,8 @@ resource "aws_ecr_lifecycle_policy" "app" {
 }
 
 resource "aws_s3_bucket" "artifacts" {
-  bucket = "${local.name}-deploy-${data.aws_caller_identity.current.account_id}"
+  bucket        = "${local.name}-deploy-${data.aws_caller_identity.current.account_id}"
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_public_access_block" "artifacts" {

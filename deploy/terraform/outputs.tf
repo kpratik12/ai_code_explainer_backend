@@ -1,21 +1,16 @@
-output "url" {
-  description = "Public URL of the app."
-  value       = local.public_url
+output "origin_url" {
+  description = "Origin the Cloudflare Worker forwards to. Reachable only from Cloudflare with the secret header."
+  value       = local.origin_url
 }
 
-output "caddy_mode" {
-  description = "Which Caddyfile deploy.sh uploads."
-  value       = var.use_cloudfront ? "cloudfront" : "domain"
+output "origin_verify" {
+  description = "Secret the Worker sends as X-Origin-Verify. Read with `terraform output -raw origin_verify`."
+  value       = random_password.origin_verify.result
+  sensitive   = true
 }
 
 output "public_ip" {
-  description = "Elastic IP. Point your domain's A record here."
-  value       = aws_eip.app.public_ip
-}
-
-output "name_servers" {
-  description = "Set these at your domain registrar (only when Terraform created the hosted zone)."
-  value       = local.use_route53 && var.create_hosted_zone ? aws_route53_zone.this[0].name_servers : []
+  value = aws_eip.app.public_ip
 }
 
 output "instance_id" {

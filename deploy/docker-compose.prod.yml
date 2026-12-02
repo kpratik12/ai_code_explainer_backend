@@ -1,6 +1,6 @@
 # Production stack on the EC2 host. Copied to /opt/code-explainer/docker-compose.yml by deploy.sh.
 # Exactly ONE api replica: SQLite is single-writer and rate limits are in-memory.
-# ECR_REGISTRY, AWS_REGION, LOG_GROUP, SITE_ADDRESS, ACME_EMAIL come from .env (built from SSM).
+# ECR_REGISTRY, AWS_REGION, LOG_GROUP, ORIGIN_VERIFY come from .env (built from SSM).
 # IMAGE_TAG is exported by deploy.sh.
 name: code-explainer
 
@@ -29,30 +29,17 @@ services:
       start_period: 20s
     logging: *logging
 
-  web:
-    image: ${ECR_REGISTRY}/code-explainer-web:${IMAGE_TAG}
-    read_only: true
-    tmpfs: [/tmp]
-    restart: unless-stopped
-    logging: *logging
-
   caddy:
     image: caddy:2-alpine
     ports:
       - "80:80"
-      - "443:443"
-      - "443:443/udp"
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS}
-      ACME_EMAIL: ${ACME_EMAIL:-}
-      ORIGIN_VERIFY: ${ORIGIN_VERIFY:-}   # CloudFront mode only
+      ORIGIN_VERIFY: ${ORIGIN_VERIFY}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /data/caddy:/data
     depends_on:
       api:
         condition: service_healthy
-      web:
-        condition: service_started
     restart: unless-stopped
     logging: *logging
