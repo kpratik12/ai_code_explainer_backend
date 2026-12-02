@@ -84,6 +84,8 @@ pre-commit install          # optional hooks: whitespace, YAML, gitleaks, ruff
 
 The API runs on one AWS EC2 instance (Terraform). Its public HTTPS endpoint is a Cloudflare Worker on `*.workers.dev`. `deploy/deploy.sh` builds and deploys the backend image only; the frontend is hosted separately. Follow [deploy/README.md](deploy/README.md).
 
+Deploys are manual. Pushing to GitHub only runs the CI checks in `.github/workflows/ci.yml`. `vercel.json` turns off Vercel's deploy-on-push for this repository.
+
 ## API (v1)
 
 | Endpoint | Purpose |
