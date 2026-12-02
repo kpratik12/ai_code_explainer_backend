@@ -1,0 +1,83 @@
+{
+  "id": "python_generator_chunks",
+  "language": "python",
+  "description": "A generator that yields fixed-size slices, summed by a list comprehension.",
+  "tags": [
+    "generators",
+    "comprehensions"
+  ],
+  "code": "def chunks(items, size):\n    for start in range(0, len(items), size):\n        yield items[start:start + size]\n\n\ndef batch_total(items):\n    return [sum(chunk) for chunk in chunks(items, 3)]\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "loop",
+      "function",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "chunks"
+      },
+      {
+        "id": "seg_2",
+        "kind": "loop",
+        "name": null
+      },
+      {
+        "id": "seg_3",
+        "kind": "function",
+        "name": "batch_total"
+      },
+      {
+        "id": "seg_4",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "chunks is a generator using yield",
+        "any_of": [
+          "yield",
+          "generator",
+          "lazily",
+          "lazy"
+        ]
+      },
+      {
+        "fact": "It splits the list into slices of the given size",
+        "any_of": [
+          "chunk",
+          "slice",
+          "groups of",
+          "batch"
+        ]
+      },
+      {
+        "fact": "batch_total sums each chunk of 3",
+        "any_of": [
+          "sum"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it sorts",
+        "any_of": [
+          "sorts",
+          "sorted"
+        ]
+      },
+      {
+        "trap": "Claims it averages",
+        "any_of": [
+          "average",
+          "mean"
+        ]
+      }
+    ]
+  }
+}

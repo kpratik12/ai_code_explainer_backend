@@ -1,0 +1,16 @@
+{
+  "id": "javascript_broken_bad_token",
+  "language": "javascript",
+  "description": "Broken syntax: the pipeline must reject it before any LLM call.",
+  "tags": [
+    "broken syntax"
+  ],
+  "code": "const prices = [10, 20, 30];\nconst doubled = prices.map((price) => price * 2;\nconsole.log(doubled);\n",
+  "expected": {
+    "syntax_error": true,
+    "segment_kinds": [],
+    "expected_segments": [],
+    "must_mention": [],
+    "must_not_mention": []
+  }
+}

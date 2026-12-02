@@ -1,0 +1,99 @@
+{
+  "id": "javascript_async_fetch_json",
+  "language": "javascript",
+  "description": "Fetches a user with async/await and throws on a non-OK response.",
+  "tags": [
+    "async/await",
+    "error handling"
+  ],
+  "code": "async function loadUser(id) {\n  const response = await fetch(`/api/users/${id}`);\n  if (!response.ok) {\n    throw new Error(`Request failed: ${response.status}`);\n  }\n  const user = await response.json();\n  return user.name;\n}\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "conditional",
+      "assignment",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "loadUser"
+      },
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "response"
+      },
+      {
+        "id": "seg_3",
+        "kind": "conditional",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "assignment",
+        "name": "user"
+      },
+      {
+        "id": "seg_5",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Uses async/await",
+        "any_of": [
+          "await",
+          "async"
+        ]
+      },
+      {
+        "fact": "Fetches the user over HTTP",
+        "any_of": [
+          "fetch",
+          "request",
+          "http"
+        ]
+      },
+      {
+        "fact": "Throws when the response is not OK",
+        "any_of": [
+          "throw",
+          "error",
+          "not ok",
+          "unsuccessful",
+          "fails"
+        ]
+      },
+      {
+        "fact": "Returns only the user's name",
+        "any_of": [
+          "name"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it returns the whole user object",
+        "any_of": [
+          "returns the whole user",
+          "returns the user object",
+          "returns the full user"
+        ]
+      },
+      {
+        "trap": "Claims retries, caching or a POST",
+        "any_of": [
+          "retries",
+          "retry",
+          "caches",
+          "post request"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "python_recursion_factorial",
+  "language": "python",
+  "description": "Recursive factorial with a base case.",
+  "tags": [
+    "recursion"
+  ],
+  "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "conditional",
+      "return",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "factorial"
+      },
+      {
+        "id": "seg_2",
+        "kind": "conditional",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Computes the factorial",
+        "any_of": [
+          "factorial"
+        ]
+      },
+      {
+        "fact": "Recursion",
+        "any_of": [
+          "recurs",
+          "calls itself",
+          "itself"
+        ]
+      },
+      {
+        "fact": "Base case: n <= 1 returns 1",
+        "any_of": [
+          "base case",
+          "n <= 1",
+          "1 or less",
+          "less than or equal to 1",
+          "at most 1",
+          "returns 1",
+          "stops"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it uses a loop",
+        "any_of": [
+          "for loop",
+          "while loop",
+          "iteratively"
+        ]
+      },
+      {
+        "trap": "Claims it caches results",
+        "any_of": [
+          "memoiz",
+          "cache"
+        ]
+      }
+    ]
+  }
+}

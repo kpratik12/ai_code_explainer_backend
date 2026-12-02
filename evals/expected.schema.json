@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ExpectedFacts": {
+      "additionalProperties": false,
+      "description": "What the analyzer must produce and what the explanation must (not) say.",
+      "properties": {
+        "syntax_error": {
+          "default": false,
+          "description": "True if the code must fail to parse; the pipeline then rejects it before any LLM call, so the lists below must be empty.",
+          "title": "Syntax Error",
+          "type": "boolean"
+        },
+        "segment_kinds": {
+          "description": "Every segment kind the analyzer emits, in order (regression check).",
+          "items": {
+            "enum": [
+              "import",
+              "function",
+              "class",
+              "method",
+              "loop",
+              "conditional",
+              "try",
+              "with",
+              "assignment",
+              "return",
+              "call"
+            ],
+            "type": "string"
+          },
+          "title": "Segment Kinds",
+          "type": "array"
+        },
+        "expected_segments": {
+          "items": {
+            "$ref": "#/$defs/ExpectedSegment"
+          },
+          "title": "Expected Segments",
+          "type": "array"
+        },
+        "must_mention": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Must Mention",
+          "type": "array"
+        },
+        "must_not_mention": {
+          "items": {
+            "$ref": "#/$defs/Trap"
+          },
+          "title": "Must Not Mention",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segment_kinds",
+        "expected_segments",
+        "must_mention",
+        "must_not_mention"
+      ],
+      "title": "ExpectedFacts",
+      "type": "object"
+    },
+    "ExpectedSegment": {
+      "additionalProperties": false,
+      "description": "A key segment, copied from the analyzer output, that a good answer should cite.",
+      "properties": {
+        "id": {
+          "pattern": "^seg_[1-9][0-9]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "import",
+            "function",
+            "class",
+            "method",
+            "loop",
+            "conditional",
+            "try",
+            "with",
+            "assignment",
+            "return",
+            "call"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "title": "ExpectedSegment",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "description": "Something a correct explanation must say. Matches if any phrase appears.",
+      "properties": {
+        "fact": {
+          "description": "What the explanation must convey.",
+          "minLength": 1,
+          "title": "Fact",
+          "type": "string"
+        },
+        "any_of": {
+          "description": "Phrases; case-insensitive substring match on the sentence text with backticks removed.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Any Of",
+          "type": "array"
+        }
+      },
+      "required": [
+        "fact",
+        "any_of"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Trap": {
+      "additionalProperties": false,
+      "description": "Something a correct explanation must not say. Violated if any phrase appears.",
+      "properties": {
+        "trap": {
+          "description": "The wrong claim this guards against.",
+          "minLength": 1,
+          "title": "Trap",
+          "type": "string"
+        },
+        "any_of": {
+          "description": "Phrases, matched like `Fact.any_of`.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Any Of",
+          "type": "array"
+        }
+      },
+      "required": [
+        "trap",
+        "any_of"
+      ],
+      "title": "Trap",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One eval snippet. Its file must be named `<id>.json`.",
+  "properties": {
+    "id": {
+      "pattern": "^[a-z0-9_]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "python",
+        "javascript"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Tags",
+      "type": "array"
+    },
+    "code": {
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+    },
+    "expected": {
+      "$ref": "#/$defs/ExpectedFacts"
+    }
+  },
+  "required": [
+    "id",
+    "language",
+    "description",
+    "tags",
+    "code",
+    "expected"
+  ],
+  "title": "Eval case",
+  "type": "object"
+}

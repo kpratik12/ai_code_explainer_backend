@@ -1,0 +1,25 @@
+# Synthetic registry for tests: never real model IDs.
+default: test/model-a
+fallback_order: [test/model-a, test/model-b]
+models:
+  - id: test/model-a
+    label: "Model A"
+    description: "Default test model."
+    status: production
+    enabled: true
+    strict_json_schema: true
+    max_output_tokens: 2000
+    eval_grounding: 0.95
+  - id: test/model-b
+    label: "Model B"
+    status: production
+    enabled: true
+    strict_json_schema: true
+    max_output_tokens: 1000
+    eval_grounding: 0.93
+  - id: test/model-c
+    label: "Model C"
+    status: preview
+    enabled: false
+    strict_json_schema: true
+    max_output_tokens: 2000

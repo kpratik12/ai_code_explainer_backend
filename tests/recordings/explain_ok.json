@@ -1,0 +1,36 @@
+{
+  "description": "Valid first answer.",
+  "responses": {
+    "*": [
+      {
+        "content": {
+          "sentences": [
+            {
+              "text": "`total` adds up every number in `values` with the built-in `sum`.",
+              "segment_ids": [
+                "seg_1",
+                "seg_2"
+              ],
+              "identifiers": [
+                "total",
+                "values",
+                "sum"
+              ]
+            },
+            {
+              "text": "It then returns `result` to the caller.",
+              "segment_ids": [
+                "seg_3"
+              ],
+              "identifiers": [
+                "result"
+              ]
+            }
+          ],
+          "confidence": "high",
+          "assumptions": []
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Retryable errors exhaust same-model retries.",
+  "responses": {
+    "*": [
+      {
+        "error": "server_error"
+      },
+      {
+        "error": "server_error"
+      },
+      {
+        "error": "server_error"
+      }
+    ]
+  }
+}

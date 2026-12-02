@@ -1,0 +1,95 @@
+{
+  "id": "javascript_class_extends",
+  "language": "javascript",
+  "description": "A subclass that inherits the constructor and overrides speak.",
+  "tags": [
+    "classes",
+    "inheritance"
+  ],
+  "code": "class Animal {\n  constructor(name) {\n    this.name = name;\n  }\n\n  speak() {\n    return `${this.name} makes a sound.`;\n  }\n}\n\nclass Dog extends Animal {\n  speak() {\n    return `${this.name} barks.`;\n  }\n}\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "class",
+      "method",
+      "assignment",
+      "method",
+      "return",
+      "class",
+      "method",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "class",
+        "name": "Animal"
+      },
+      {
+        "id": "seg_2",
+        "kind": "method",
+        "name": "constructor"
+      },
+      {
+        "id": "seg_4",
+        "kind": "method",
+        "name": "speak"
+      },
+      {
+        "id": "seg_6",
+        "kind": "class",
+        "name": "Dog"
+      },
+      {
+        "id": "seg_7",
+        "kind": "method",
+        "name": "speak"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Dog extends Animal",
+        "any_of": [
+          "extends",
+          "inherit",
+          "subclass",
+          "derived",
+          "child class"
+        ]
+      },
+      {
+        "fact": "Dog overrides speak",
+        "any_of": [
+          "overrid",
+          "own speak",
+          "own version",
+          "replaces"
+        ]
+      },
+      {
+        "fact": "Dog's speak says it barks",
+        "any_of": [
+          "bark"
+        ]
+      },
+      {
+        "fact": "The constructor stores the name",
+        "any_of": [
+          "constructor",
+          "stores",
+          "name"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims super or static methods are used",
+        "any_of": [
+          "calls super",
+          "super(",
+          "static method"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "javascript_var_in_loop_trap",
+  "language": "javascript",
+  "description": "The classic var-in-loop trap: every timeout logs 3.",
+  "tags": [
+    "var-in-loop trap",
+    "closures"
+  ],
+  "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(function () {\n    console.log(i);\n  }, 100);\n}\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "loop",
+      "assignment",
+      "call",
+      "call"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "loop",
+        "name": null
+      },
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "i"
+      },
+      {
+        "id": "seg_3",
+        "kind": "call",
+        "name": "setTimeout"
+      },
+      {
+        "id": "seg_4",
+        "kind": "call",
+        "name": "console.log"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "var gives one shared, function-scoped i",
+        "any_of": [
+          "function-scoped",
+          "function scoped",
+          "shared",
+          "single variable",
+          "same variable",
+          "one variable",
+          "var"
+        ]
+      },
+      {
+        "fact": "Each callback logs 3",
+        "any_of": [
+          "3 three times",
+          "logs 3",
+          "prints 3",
+          "print 3",
+          "log 3",
+          "value 3",
+          "the number 3",
+          "all 3",
+          "3 each time"
+        ]
+      },
+      {
+        "fact": "The callbacks run later, after the loop ends",
+        "any_of": [
+          "settimeout",
+          "delay",
+          "later",
+          "after the loop",
+          "100"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it logs 0, 1, 2",
+        "any_of": [
+          "logs 0, 1",
+          "prints 0, 1",
+          "outputs 0, 1",
+          "logs 0 1 2",
+          "prints 0 1 2"
+        ]
+      },
+      {
+        "trap": "Claims each callback captures its own i",
+        "any_of": [
+          "captures its own",
+          "each callback gets its own",
+          "its own copy"
+        ]
+      }
+    ]
+  }
+}

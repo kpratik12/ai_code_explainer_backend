@@ -1,0 +1,105 @@
+{
+  "id": "javascript_promise_allsettled",
+  "language": "javascript",
+  "description": "Checks services with Promise.allSettled and counts fulfilled vs rejected.",
+  "tags": [
+    "async/await",
+    "Promise.allSettled"
+  ],
+  "code": "async function checkServices(urls) {\n  const results = await Promise.allSettled(urls.map((url) => fetch(url)));\n  const healthy = results.filter((result) => result.status === \"fulfilled\");\n  const failed = results.filter((result) => result.status === \"rejected\");\n  return { healthy: healthy.length, failed: failed.length };\n}\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "assignment",
+      "assignment",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "checkServices"
+      },
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "results"
+      },
+      {
+        "id": "seg_3",
+        "kind": "assignment",
+        "name": "healthy"
+      },
+      {
+        "id": "seg_4",
+        "kind": "assignment",
+        "name": "failed"
+      },
+      {
+        "id": "seg_5",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Uses Promise.allSettled",
+        "any_of": [
+          "allsettled"
+        ]
+      },
+      {
+        "fact": "Waits for every request whether it succeeds or fails",
+        "any_of": [
+          "regardless",
+          "even if",
+          "whether",
+          "every request",
+          "all requests",
+          "all of them",
+          "settle",
+          "never rejects",
+          "doesn't reject",
+          "does not reject",
+          "without failing"
+        ]
+      },
+      {
+        "fact": "Counts fulfilled results as healthy",
+        "any_of": [
+          "fulfilled",
+          "healthy",
+          "succeeded",
+          "success"
+        ]
+      },
+      {
+        "fact": "Counts rejected results as failed",
+        "any_of": [
+          "rejected",
+          "failed",
+          "failure"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims the requests run one after another",
+        "any_of": [
+          "one at a time",
+          "sequentially",
+          "one after another"
+        ]
+      },
+      {
+        "trap": "Claims it retries failures",
+        "any_of": [
+          "retries",
+          "retry"
+        ]
+      }
+    ]
+  }
+}

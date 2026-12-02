@@ -1,0 +1,15 @@
+# Normalise line endings to LF in the repo so Docker/Linux CI see identical files.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary assets.
+*.db     binary
+*.sqlite binary
+
+# Generated files: collapse in diffs and exclude from language stats.
+uv.lock       -diff linguist-generated=true
+openapi.json  linguist-generated=true

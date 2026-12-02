@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install
+        run: uv sync
+      - name: Format (check)
+        run: uv run ruff format --check .
+      - name: Lint
+        run: uv run ruff check .
+      - name: Types
+        run: uv run mypy app
+      - name: Tests
+        run: uv run pytest -q
+      - name: Coverage gates (overall >= 80%; analysis, validator, security >= 90%)
+        run: |
+          uv run coverage report --fail-under=80 > /dev/null
+          uv run coverage report --include="app/analysis/*" --fail-under=90 > /dev/null
+          uv run coverage report --include="app/llm/validator.py" --fail-under=90 > /dev/null
+          uv run coverage report --include="app/core/security.py" --fail-under=90 > /dev/null
+      - name: OpenAPI spec is up to date
+        run: uv run python -m app.scripts.export_openapi --check
+      - name: Eval cases match the analyzer
+        run: uv run python -m evals.run_eval

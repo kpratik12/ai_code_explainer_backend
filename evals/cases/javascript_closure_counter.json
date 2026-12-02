@@ -1,0 +1,90 @@
+{
+  "id": "javascript_closure_counter",
+  "language": "javascript",
+  "description": "A counter object whose methods close over a private count.",
+  "tags": [
+    "closures"
+  ],
+  "code": "function createCounter() {\n  let count = 0;\n  return {\n    increment() {\n      count += 1;\n      return count;\n    },\n    reset() {\n      count = 0;\n    },\n  };\n}\n\nconst counter = createCounter();\ncounter.increment();\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "return",
+      "method",
+      "assignment",
+      "return",
+      "method",
+      "assignment",
+      "assignment",
+      "call"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "createCounter"
+      },
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "count"
+      },
+      {
+        "id": "seg_3",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "method",
+        "name": "increment"
+      },
+      {
+        "id": "seg_7",
+        "kind": "method",
+        "name": "reset"
+      },
+      {
+        "id": "seg_9",
+        "kind": "assignment",
+        "name": "counter"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "count is private state captured by a closure",
+        "any_of": [
+          "closure",
+          "private",
+          "captur",
+          "enclos",
+          "remembers"
+        ]
+      },
+      {
+        "fact": "increment adds one and returns the count",
+        "any_of": [
+          "increment"
+        ]
+      },
+      {
+        "fact": "reset sets the count back to zero",
+        "any_of": [
+          "reset"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims count is global or that it can decrement",
+        "any_of": [
+          "global variable",
+          "global count",
+          "decrement"
+        ]
+      }
+    ]
+  }
+}

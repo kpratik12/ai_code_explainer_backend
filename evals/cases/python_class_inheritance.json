@@ -1,0 +1,106 @@
+{
+  "id": "python_class_inheritance",
+  "language": "python",
+  "description": "A base class with an abstract-style method and a subclass that overrides it.",
+  "tags": [
+    "classes",
+    "inheritance"
+  ],
+  "code": "class Shape:\n    def __init__(self, name):\n        self.name = name\n\n    def area(self):\n        raise NotImplementedError\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        super().__init__(\"rectangle\")\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "class",
+      "method",
+      "assignment",
+      "method",
+      "class",
+      "method",
+      "call",
+      "assignment",
+      "assignment",
+      "method",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "class",
+        "name": "Shape"
+      },
+      {
+        "id": "seg_4",
+        "kind": "method",
+        "name": "area"
+      },
+      {
+        "id": "seg_5",
+        "kind": "class",
+        "name": "Rectangle"
+      },
+      {
+        "id": "seg_6",
+        "kind": "method",
+        "name": "__init__"
+      },
+      {
+        "id": "seg_7",
+        "kind": "call",
+        "name": null
+      },
+      {
+        "id": "seg_10",
+        "kind": "method",
+        "name": "area"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Rectangle inherits from Shape",
+        "any_of": [
+          "inherit",
+          "subclass",
+          "extends",
+          "derived",
+          "child class"
+        ]
+      },
+      {
+        "fact": "Rectangle overrides area as width * height",
+        "any_of": [
+          "overrid",
+          "width * height",
+          "width times height",
+          "width and height",
+          "multiplying"
+        ]
+      },
+      {
+        "fact": "Shape.area raises NotImplementedError",
+        "any_of": [
+          "notimplementederror",
+          "abstract",
+          "must be implemented",
+          "not implemented",
+          "must override"
+        ]
+      },
+      {
+        "fact": "Calls the parent constructor via super",
+        "any_of": [
+          "super"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Mentions shapes or methods that are not there",
+        "any_of": [
+          "circle",
+          "radius",
+          "perimeter"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "description": "Invalid answer and invalid repair.",
+  "responses": {
+    "*": [
+      {
+        "content": {
+          "sentences": [
+            {
+              "text": "`total` uses `numpy` to add numbers.",
+              "segment_ids": [
+                "seg_1",
+                "seg_42"
+              ],
+              "identifiers": [
+                "total",
+                "numpy"
+              ]
+            },
+            {
+              "text": "See line 3 for the return.",
+              "segment_ids": [
+                "seg_3"
+              ],
+              "identifiers": []
+            }
+          ],
+          "confidence": "high",
+          "assumptions": [
+            "numpy is installed"
+          ]
+        }
+      },
+      {
+        "content": {
+          "sentences": [
+            {
+              "text": "`total` uses `numpy` to add numbers.",
+              "segment_ids": [
+                "seg_1",
+                "seg_42"
+              ],
+              "identifiers": [
+                "total",
+                "numpy"
+              ]
+            },
+            {
+              "text": "See line 3 for the return.",
+              "segment_ids": [
+                "seg_3"
+              ],
+              "identifiers": []
+            }
+          ],
+          "confidence": "high",
+          "assumptions": [
+            "numpy is installed"
+          ]
+        }
+      }
+    ]
+  }
+}

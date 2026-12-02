@@ -1,0 +1,110 @@
+{
+  "id": "python_binary_search",
+  "language": "python",
+  "description": "Iterative binary search returning an index or -1.",
+  "tags": [
+    "binary search",
+    "loops"
+  ],
+  "code": "def binary_search(items, target):\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "loop",
+      "assignment",
+      "conditional",
+      "return",
+      "conditional",
+      "assignment",
+      "assignment",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "binary_search"
+      },
+      {
+        "id": "seg_3",
+        "kind": "loop",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "assignment",
+        "name": "mid"
+      },
+      {
+        "id": "seg_5",
+        "kind": "conditional",
+        "name": null
+      },
+      {
+        "id": "seg_10",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Binary search",
+        "any_of": [
+          "binary search"
+        ]
+      },
+      {
+        "fact": "It halves the search range each step",
+        "any_of": [
+          "half",
+          "halv",
+          "middle",
+          "midpoint"
+        ]
+      },
+      {
+        "fact": "The input must be sorted",
+        "any_of": [
+          "sorted",
+          "in order",
+          "ordered"
+        ]
+      },
+      {
+        "fact": "It returns -1 when the target is missing",
+        "any_of": [
+          "-1",
+          "minus one",
+          "negative one",
+          "not found",
+          "not present",
+          "missing",
+          "absent",
+          "isn't found",
+          "is not found"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims a linear scan",
+        "any_of": [
+          "linear",
+          "every element",
+          "each element in turn",
+          "one by one"
+        ]
+      },
+      {
+        "trap": "Claims the function sorts the list",
+        "any_of": [
+          "sorts the",
+          "sorts it",
+          "sorts items"
+        ]
+      }
+    ]
+  }
+}

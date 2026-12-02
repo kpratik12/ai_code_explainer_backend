@@ -1,0 +1,107 @@
+{
+  "id": "python_try_except_config",
+  "language": "python",
+  "description": "Loads JSON config with try/except/finally and exception chaining.",
+  "tags": [
+    "try/except",
+    "error handling"
+  ],
+  "code": "import json\n\n\ndef load_config(path):\n    try:\n        with open(path) as handle:\n            return json.load(handle)\n    except FileNotFoundError:\n        return {}\n    except json.JSONDecodeError as error:\n        raise ValueError(f\"Bad config: {error}\") from error\n    finally:\n        print(\"config load attempted\")\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "import",
+      "function",
+      "try",
+      "with",
+      "return",
+      "return",
+      "call"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_2",
+        "kind": "function",
+        "name": "load_config"
+      },
+      {
+        "id": "seg_3",
+        "kind": "try",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "with",
+        "name": null
+      },
+      {
+        "id": "seg_6",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_7",
+        "kind": "call",
+        "name": "print"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Parses the file as JSON",
+        "any_of": [
+          "json"
+        ]
+      },
+      {
+        "fact": "Missing file returns an empty dict",
+        "any_of": [
+          "empty dict",
+          "empty dictionary",
+          "{}",
+          "missing",
+          "doesn't exist",
+          "does not exist",
+          "not found"
+        ]
+      },
+      {
+        "fact": "Invalid JSON is re-raised as ValueError",
+        "any_of": [
+          "valueerror",
+          "invalid json",
+          "malformed",
+          "bad config",
+          "decode"
+        ]
+      },
+      {
+        "fact": "finally always runs",
+        "any_of": [
+          "finally",
+          "always",
+          "regardless",
+          "either way",
+          "in every case"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims all errors are ignored",
+        "any_of": [
+          "ignores all errors",
+          "swallows all",
+          "silently ignores"
+        ]
+      },
+      {
+        "trap": "Claims it writes or creates the file",
+        "any_of": [
+          "writes the config",
+          "saves the config",
+          "creates the file"
+        ]
+      }
+    ]
+  }
+}

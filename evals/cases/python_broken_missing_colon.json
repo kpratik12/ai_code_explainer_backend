@@ -1,0 +1,16 @@
+{
+  "id": "python_broken_missing_colon",
+  "language": "python",
+  "description": "Broken syntax: the pipeline must reject it before any LLM call.",
+  "tags": [
+    "broken syntax"
+  ],
+  "code": "def greet(name)\n    message = \"Hello, \" + name\n    return message\n",
+  "expected": {
+    "syntax_error": true,
+    "segment_kinds": [],
+    "expected_segments": [],
+    "must_mention": [],
+    "must_not_mention": []
+  }
+}

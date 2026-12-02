@@ -1,0 +1,13 @@
+{
+  "description": "Non-JSON output twice.",
+  "responses": {
+    "*": [
+      {
+        "content": "Sure! Here is the explanation"
+      },
+      {
+        "content": "{\"sentences\": "
+      }
+    ]
+  }
+}

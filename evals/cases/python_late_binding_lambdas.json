@@ -1,0 +1,102 @@
+{
+  "id": "python_late_binding_lambdas",
+  "language": "python",
+  "description": "Lambdas created in a loop all see the final loop value (late binding).",
+  "tags": [
+    "closures",
+    "late binding",
+    "loop trap"
+  ],
+  "code": "def make_multipliers():\n    multipliers = []\n    for factor in range(3):\n        multipliers.append(lambda value: value * factor)\n    return multipliers\n\n\nresults = [multiply(10) for multiply in make_multipliers()]\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "loop",
+      "call",
+      "return",
+      "assignment"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "make_multipliers"
+      },
+      {
+        "id": "seg_3",
+        "kind": "loop",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "call",
+        "name": "multipliers.append"
+      },
+      {
+        "id": "seg_6",
+        "kind": "assignment",
+        "name": "results"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Builds lambdas in a loop",
+        "any_of": [
+          "lambda"
+        ]
+      },
+      {
+        "fact": "factor is looked up when the lambda runs, so all see its last value",
+        "any_of": [
+          "late binding",
+          "late-binding",
+          "last value",
+          "final value",
+          "same factor",
+          "factor is 2",
+          "when called",
+          "when they are called",
+          "at call time",
+          "when it is called",
+          "after the loop"
+        ]
+      },
+      {
+        "fact": "Every result is 20",
+        "any_of": [
+          "20, 20",
+          "all 20",
+          "each 20",
+          "every result is 20",
+          "all return 20",
+          "three 20",
+          "20 three times",
+          "[20, 20, 20]"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims the results are 0, 10 and 20",
+        "any_of": [
+          "returns 0, 10",
+          "return 0, 10",
+          "results are 0, 10",
+          "produces 0, 10",
+          "gives 0, 10",
+          "results are [0, 10"
+        ]
+      },
+      {
+        "trap": "Claims each lambda captures the current value",
+        "any_of": [
+          "captures the current value",
+          "captures each value",
+          "captures its own"
+        ]
+      }
+    ]
+  }
+}

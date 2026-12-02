@@ -1,0 +1,94 @@
+{
+  "id": "python_async_gather",
+  "language": "python",
+  "description": "Runs coroutines concurrently with asyncio.gather.",
+  "tags": [
+    "async/await"
+  ],
+  "code": "import asyncio\n\n\nasync def fetch_price(symbol):\n    await asyncio.sleep(0.1)\n    return {\"symbol\": symbol, \"price\": len(symbol) * 10}\n\n\nasync def fetch_all(symbols):\n    tasks = [fetch_price(symbol) for symbol in symbols]\n    return await asyncio.gather(*tasks)\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "import",
+      "function",
+      "call",
+      "return",
+      "function",
+      "assignment",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_2",
+        "kind": "function",
+        "name": "fetch_price"
+      },
+      {
+        "id": "seg_3",
+        "kind": "call",
+        "name": "asyncio.sleep"
+      },
+      {
+        "id": "seg_5",
+        "kind": "function",
+        "name": "fetch_all"
+      },
+      {
+        "id": "seg_6",
+        "kind": "assignment",
+        "name": "tasks"
+      },
+      {
+        "id": "seg_7",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Runs the fetches concurrently",
+        "any_of": [
+          "concurrent",
+          "in parallel",
+          "at the same time",
+          "simultaneous",
+          "together"
+        ]
+      },
+      {
+        "fact": "Uses asyncio.gather",
+        "any_of": [
+          "gather"
+        ]
+      },
+      {
+        "fact": "Uses async/await coroutines",
+        "any_of": [
+          "await",
+          "async",
+          "coroutine"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims a real HTTP/API request",
+        "any_of": [
+          "http request",
+          "makes an http",
+          "calls an api",
+          "real api",
+          "web request"
+        ]
+      },
+      {
+        "trap": "Claims the fetches run one after another",
+        "any_of": [
+          "one after another",
+          "sequentially",
+          "one at a time"
+        ]
+      }
+    ]
+  }
+}

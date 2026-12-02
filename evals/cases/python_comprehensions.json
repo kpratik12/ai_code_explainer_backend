@@ -1,0 +1,92 @@
+{
+  "id": "python_comprehensions",
+  "language": "python",
+  "description": "List, dict and set comprehensions over paid orders.",
+  "tags": [
+    "comprehensions"
+  ],
+  "code": "def summarize(orders):\n    paid = [order for order in orders if order[\"paid\"]]\n    totals = {order[\"id\"]: order[\"amount\"] for order in paid}\n    customers = {order[\"customer\"] for order in paid}\n    return totals, sorted(customers)\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "assignment",
+      "assignment",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "paid"
+      },
+      {
+        "id": "seg_3",
+        "kind": "assignment",
+        "name": "totals"
+      },
+      {
+        "id": "seg_4",
+        "kind": "assignment",
+        "name": "customers"
+      },
+      {
+        "id": "seg_5",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Keeps only paid orders",
+        "any_of": [
+          "paid"
+        ]
+      },
+      {
+        "fact": "Maps order id to amount in a dict",
+        "any_of": [
+          "dict",
+          "mapping",
+          "maps"
+        ]
+      },
+      {
+        "fact": "Collects unique customers in a set",
+        "any_of": [
+          "set",
+          "unique",
+          "distinct",
+          "duplicate"
+        ]
+      },
+      {
+        "fact": "Returns the customers sorted",
+        "any_of": [
+          "sorted",
+          "sort"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it adds the amounts up",
+        "any_of": [
+          "adds up",
+          "sum of all",
+          "sums the",
+          "grand total"
+        ]
+      },
+      {
+        "trap": "Claims it modifies the orders",
+        "any_of": [
+          "modifies the orders",
+          "mutates",
+          "in place"
+        ]
+      }
+    ]
+  }
+}

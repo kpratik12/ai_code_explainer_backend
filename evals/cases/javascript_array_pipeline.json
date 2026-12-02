@@ -1,0 +1,66 @@
+{
+  "id": "javascript_array_pipeline",
+  "language": "javascript",
+  "description": "filter → map → reduce pipeline summing paid order amounts.",
+  "tags": [
+    "array methods",
+    "comprehensions"
+  ],
+  "code": "function totalPaid(orders) {\n  return orders\n    .filter((order) => order.paid)\n    .map((order) => order.amount)\n    .reduce((sum, amount) => sum + amount, 0);\n}\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "totalPaid"
+      },
+      {
+        "id": "seg_2",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Keeps only paid orders with filter",
+        "any_of": [
+          "filter",
+          "only paid",
+          "keeps paid"
+        ]
+      },
+      {
+        "fact": "Picks each amount with map",
+        "any_of": [
+          "map",
+          "amount"
+        ]
+      },
+      {
+        "fact": "Sums the amounts with reduce from 0",
+        "any_of": [
+          "reduce",
+          "sum",
+          "adds",
+          "total"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it mutates or sorts the orders",
+        "any_of": [
+          "mutates",
+          "in place",
+          "modifies the orders",
+          "sorts"
+        ]
+      }
+    ]
+  }
+}

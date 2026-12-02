@@ -1,0 +1,93 @@
+{
+  "id": "python_closure_counter",
+  "language": "python",
+  "description": "A counter closure that updates captured state with nonlocal.",
+  "tags": [
+    "closures"
+  ],
+  "code": "def make_counter(start=0):\n    count = start\n\n    def increment(step=1):\n        nonlocal count\n        count += step\n        return count\n\n    return increment\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "function",
+      "assignment",
+      "return",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "make_counter"
+      },
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "count"
+      },
+      {
+        "id": "seg_3",
+        "kind": "function",
+        "name": "increment"
+      },
+      {
+        "id": "seg_4",
+        "kind": "assignment",
+        "name": "count"
+      },
+      {
+        "id": "seg_6",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "increment is a closure over count",
+        "any_of": [
+          "closure",
+          "enclos",
+          "remembers",
+          "captur"
+        ]
+      },
+      {
+        "fact": "nonlocal lets it rebind count",
+        "any_of": [
+          "nonlocal"
+        ]
+      },
+      {
+        "fact": "make_counter returns the inner function",
+        "any_of": [
+          "inner function",
+          "nested function",
+          "returns increment",
+          "returns the increment",
+          "returns a function",
+          "returns the inner"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims count is a global variable",
+        "any_of": [
+          "global variable",
+          "global state",
+          "global count"
+        ]
+      },
+      {
+        "trap": "Claims it resets the count",
+        "any_of": [
+          "resets the count",
+          "reset to zero",
+          "resets to 0"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+# Groq model allowlist — the ONLY place model IDs are written (AGENTS.md §7.1).
+# Adding, enabling or removing a model, or changing `default` / `fallback_order`, needs an
+# eval run and the user's approval first. Every enabled model must support strict json_schema.
+default: openai/gpt-oss-120b
+fallback_order: [openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b]
+models:
+  - id: openai/gpt-oss-120b
+    label: "GPT-OSS 120B · best quality"
+    description: "Most accurate explanations."
+    status: production
+    enabled: true
+    strict_json_schema: true
+    max_output_tokens: 2000
+    eval_grounding: null # set from the eval run; production refuses to start while null or < 0.90
+  - id: openai/gpt-oss-20b
+    label: "GPT-OSS 20B · fastest"
+    description: "Fastest responses."
+    status: production
+    enabled: true
+    strict_json_schema: true
+    max_output_tokens: 2000
+    eval_grounding: null
+  - id: qwen/qwen3.8-27b
+    label: "Qwen 3.8 27B · preview"
+    description: "Preview model."
+    status: preview
+    # Enabled for development at the user's request (2026-12-02) despite a 1/2 strict-schema
+    # probe. Not in fallback_order. eval_grounding stays null, so APP_ENV=production refuses
+    # to start until a real eval scores >= 0.90.
+    enabled: true
+    strict_json_schema: true
+    max_output_tokens: 2000
+    eval_grounding: null

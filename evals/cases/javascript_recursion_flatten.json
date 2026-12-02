@@ -1,0 +1,91 @@
+{
+  "id": "javascript_recursion_flatten",
+  "language": "javascript",
+  "description": "Recursively flattens nested arrays.",
+  "tags": [
+    "recursion"
+  ],
+  "code": "function flatten(items) {\n  const result = [];\n  for (const item of items) {\n    if (Array.isArray(item)) {\n      result.push(...flatten(item));\n    } else {\n      result.push(item);\n    }\n  }\n  return result;\n}\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "loop",
+      "conditional",
+      "call",
+      "call",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "flatten"
+      },
+      {
+        "id": "seg_3",
+        "kind": "loop",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "conditional",
+        "name": null
+      },
+      {
+        "id": "seg_5",
+        "kind": "call",
+        "name": "result.push"
+      },
+      {
+        "id": "seg_7",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Flattens nested arrays",
+        "any_of": [
+          "flat",
+          "nested"
+        ]
+      },
+      {
+        "fact": "Recursion",
+        "any_of": [
+          "recurs",
+          "calls itself",
+          "itself"
+        ]
+      },
+      {
+        "fact": "Checks items with Array.isArray",
+        "any_of": [
+          "isarray",
+          "is an array",
+          "is itself an array"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it flattens only one level",
+        "any_of": [
+          "one level",
+          "only one level",
+          "single level"
+        ]
+      },
+      {
+        "trap": "Claims it sorts or de-duplicates",
+        "any_of": [
+          "sorts",
+          "removes duplicates",
+          "dedup"
+        ]
+      }
+    ]
+  }
+}

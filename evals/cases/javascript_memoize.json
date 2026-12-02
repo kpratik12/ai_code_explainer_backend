@@ -1,0 +1,115 @@
+{
+  "id": "javascript_memoize",
+  "language": "javascript",
+  "description": "A memoize higher-order function backed by a Map cache.",
+  "tags": [
+    "memoisation",
+    "closures",
+    "higher-order functions"
+  ],
+  "code": "function memoize(fn) {\n  const cache = new Map();\n  return function (arg) {\n    if (cache.has(arg)) {\n      return cache.get(arg);\n    }\n    const value = fn(arg);\n    cache.set(arg, value);\n    return value;\n  };\n}\n\nconst slowSquare = (n) => n * n;\nconst fastSquare = memoize(slowSquare);\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "return",
+      "conditional",
+      "return",
+      "assignment",
+      "call",
+      "return",
+      "function",
+      "assignment"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "memoize"
+      },
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "cache"
+      },
+      {
+        "id": "seg_3",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "conditional",
+        "name": null
+      },
+      {
+        "id": "seg_6",
+        "kind": "assignment",
+        "name": "value"
+      },
+      {
+        "id": "seg_7",
+        "kind": "call",
+        "name": "cache.set"
+      },
+      {
+        "id": "seg_10",
+        "kind": "assignment",
+        "name": "fastSquare"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Caches results in a Map",
+        "any_of": [
+          "map",
+          "cache"
+        ]
+      },
+      {
+        "fact": "Returns the cached value on a repeat argument",
+        "any_of": [
+          "cached",
+          "already",
+          "previously computed",
+          "stored result",
+          "reuses",
+          "skips",
+          "without recomputing",
+          "instead of calling"
+        ]
+      },
+      {
+        "fact": "memoize returns a wrapper function (closure)",
+        "any_of": [
+          "closure",
+          "wraps",
+          "wrapper",
+          "returns a function",
+          "returns a new function",
+          "higher-order"
+        ]
+      },
+      {
+        "fact": "fastSquare is the memoised slowSquare",
+        "any_of": [
+          "fastsquare"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims multi-argument keys or eviction",
+        "any_of": [
+          "multiple arguments",
+          "all arguments",
+          "evicts",
+          "expires",
+          "ttl",
+          "lru"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "javascript_try_catch_parse",
+  "language": "javascript",
+  "description": "Parses JSON with try/catch/finally and returns an ok flag.",
+  "tags": [
+    "try/except",
+    "error handling"
+  ],
+  "code": "function parseSettings(text) {\n  try {\n    const settings = JSON.parse(text);\n    return { ok: true, settings };\n  } catch (error) {\n    return { ok: false, error: error.message };\n  } finally {\n    console.log(\"parse attempted\");\n  }\n}\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "try",
+      "assignment",
+      "return",
+      "return",
+      "call"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "parseSettings"
+      },
+      {
+        "id": "seg_2",
+        "kind": "try",
+        "name": null
+      },
+      {
+        "id": "seg_3",
+        "kind": "assignment",
+        "name": "settings"
+      },
+      {
+        "id": "seg_4",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_5",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_6",
+        "kind": "call",
+        "name": "console.log"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Parses JSON",
+        "any_of": [
+          "json"
+        ]
+      },
+      {
+        "fact": "Returns an object with an ok flag",
+        "any_of": [
+          "ok"
+        ]
+      },
+      {
+        "fact": "Returns the error message when parsing fails",
+        "any_of": [
+          "error",
+          "invalid",
+          "fails",
+          "catch"
+        ]
+      },
+      {
+        "fact": "finally always logs",
+        "any_of": [
+          "finally",
+          "always",
+          "regardless",
+          "either way",
+          "in every case",
+          "every time"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims the error is rethrown",
+        "any_of": [
+          "rethrows",
+          "re-throws",
+          "propagates the error",
+          "crashes"
+        ]
+      }
+    ]
+  }
+}

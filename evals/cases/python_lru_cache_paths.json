@@ -1,0 +1,87 @@
+{
+  "id": "python_lru_cache_paths",
+  "language": "python",
+  "description": "Counts grid paths recursively, memoised with functools.lru_cache.",
+  "tags": [
+    "memoisation",
+    "decorators",
+    "recursion"
+  ],
+  "code": "from functools import lru_cache\n\n\n@lru_cache(maxsize=None)\ndef grid_paths(rows, cols):\n    if rows == 1 or cols == 1:\n        return 1\n    return grid_paths(rows - 1, cols) + grid_paths(rows, cols - 1)\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "import",
+      "function",
+      "conditional",
+      "return",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "import",
+        "name": "lru_cache"
+      },
+      {
+        "id": "seg_2",
+        "kind": "function",
+        "name": "grid_paths"
+      },
+      {
+        "id": "seg_3",
+        "kind": "conditional",
+        "name": null
+      },
+      {
+        "id": "seg_5",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "Results are cached by lru_cache",
+        "any_of": [
+          "lru_cache",
+          "cache",
+          "memo"
+        ]
+      },
+      {
+        "fact": "Counts paths through a grid",
+        "any_of": [
+          "path",
+          "grid",
+          "route"
+        ]
+      },
+      {
+        "fact": "Recursion",
+        "any_of": [
+          "recurs",
+          "calls itself",
+          "itself"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims a bounded cache (maxsize=None is unbounded)",
+        "any_of": [
+          "at most 128",
+          "128 entries",
+          "evicts",
+          "least recently used entries are removed"
+        ]
+      },
+      {
+        "trap": "Claims it uses a loop",
+        "any_of": [
+          "for loop",
+          "while loop"
+        ]
+      }
+    ]
+  }
+}

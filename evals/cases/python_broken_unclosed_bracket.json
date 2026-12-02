@@ -1,0 +1,16 @@
+{
+  "id": "python_broken_unclosed_bracket",
+  "language": "python",
+  "description": "Broken syntax: the pipeline must reject it before any LLM call.",
+  "tags": [
+    "broken syntax"
+  ],
+  "code": "def total(values):\n    result = sum([value * 2 for value in values]\n    return result\n",
+  "expected": {
+    "syntax_error": true,
+    "segment_kinds": [],
+    "expected_segments": [],
+    "must_mention": [],
+    "must_not_mention": []
+  }
+}

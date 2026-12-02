@@ -1,0 +1,33 @@
+# Domain / IP mode. SITE_ADDRESS is the domain (automatic HTTPS) or ":80" (plain HTTP on the IP).
+{
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# API and health checks go to FastAPI; /metrics is deliberately NOT exposed.
+	@api path /api/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:8000 {
+			# The only client IP the backend trusts (used for rate limiting). Overwrites any client value.
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		reverse_proxy web:8080
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

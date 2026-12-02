@@ -1,0 +1,105 @@
+{
+  "id": "javascript_generator_ids",
+  "language": "javascript",
+  "description": "An infinite generator of prefixed IDs, consumed with next().",
+  "tags": [
+    "generators"
+  ],
+  "code": "function* idGenerator(prefix) {\n  let next = 1;\n  while (true) {\n    yield `${prefix}-${next}`;\n    next += 1;\n  }\n}\n\nconst ids = idGenerator(\"order\");\nconst first = ids.next().value;\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "assignment",
+      "loop",
+      "assignment",
+      "assignment",
+      "assignment"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "idGenerator"
+      },
+      {
+        "id": "seg_2",
+        "kind": "assignment",
+        "name": "next"
+      },
+      {
+        "id": "seg_3",
+        "kind": "loop",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "assignment",
+        "name": "next"
+      },
+      {
+        "id": "seg_5",
+        "kind": "assignment",
+        "name": "ids"
+      },
+      {
+        "id": "seg_6",
+        "kind": "assignment",
+        "name": "first"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "idGenerator is a generator that yields",
+        "any_of": [
+          "generator",
+          "function*",
+          "yield"
+        ]
+      },
+      {
+        "fact": "It produces IDs on demand without end",
+        "any_of": [
+          "infinite",
+          "forever",
+          "endless",
+          "never ends",
+          "on demand",
+          "lazily",
+          "each time",
+          "while (true)",
+          "while true",
+          "indefinitely"
+        ]
+      },
+      {
+        "fact": "IDs look like prefix-number (first is order-1)",
+        "any_of": [
+          "order-1",
+          "prefix"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims the infinite loop hangs or freezes",
+        "any_of": [
+          "freeze",
+          "hangs",
+          "blocks the thread",
+          "crash"
+        ]
+      },
+      {
+        "trap": "Claims random or precomputed IDs",
+        "any_of": [
+          "random",
+          "uuid",
+          "precomput",
+          "array of ids",
+          "list of ids"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "javascript_broken_unclosed_brace",
+  "language": "javascript",
+  "description": "Broken syntax: the pipeline must reject it before any LLM call.",
+  "tags": [
+    "broken syntax"
+  ],
+  "code": "function sum(values) {\n  let total = 0;\n  for (const value of values) {\n    total += value;\n  return total;\n",
+  "expected": {
+    "syntax_error": true,
+    "segment_kinds": [],
+    "expected_segments": [],
+    "must_mention": [],
+    "must_not_mention": []
+  }
+}

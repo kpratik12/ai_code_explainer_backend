@@ -1,0 +1,117 @@
+{
+  "id": "python_timing_decorator",
+  "language": "python",
+  "description": "A timing decorator that preserves metadata with functools.wraps.",
+  "tags": [
+    "decorators"
+  ],
+  "code": "import functools\nimport time\n\n\ndef timed(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        started = time.perf_counter()\n        result = func(*args, **kwargs)\n        elapsed = time.perf_counter() - started\n        print(f\"{func.__name__} took {elapsed:.3f}s\")\n        return result\n\n    return wrapper\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "import",
+      "import",
+      "function",
+      "function",
+      "assignment",
+      "assignment",
+      "assignment",
+      "call",
+      "return",
+      "return"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_3",
+        "kind": "function",
+        "name": "timed"
+      },
+      {
+        "id": "seg_4",
+        "kind": "function",
+        "name": "wrapper"
+      },
+      {
+        "id": "seg_5",
+        "kind": "assignment",
+        "name": "started"
+      },
+      {
+        "id": "seg_7",
+        "kind": "assignment",
+        "name": "elapsed"
+      },
+      {
+        "id": "seg_8",
+        "kind": "call",
+        "name": "print"
+      },
+      {
+        "id": "seg_9",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_10",
+        "kind": "return",
+        "name": null
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "timed is a decorator",
+        "any_of": [
+          "decorat"
+        ]
+      },
+      {
+        "fact": "It measures how long the call takes",
+        "any_of": [
+          "time",
+          "elapsed",
+          "how long",
+          "duration"
+        ]
+      },
+      {
+        "fact": "functools.wraps keeps the wrapped function's metadata",
+        "any_of": [
+          "wraps",
+          "metadata",
+          "name and docstring",
+          "preserv"
+        ]
+      },
+      {
+        "fact": "The wrapper returns the original result",
+        "any_of": [
+          "returns the result",
+          "return value",
+          "original result",
+          "passes through",
+          "result of",
+          "returns result"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims caching or retries",
+        "any_of": [
+          "cache",
+          "memoiz",
+          "retries",
+          "retry"
+        ]
+      },
+      {
+        "trap": "Claims it logs to a file or the logging module",
+        "any_of": [
+          "to a file",
+          "logging module",
+          "writes a log"
+        ]
+      }
+    ]
+  }
+}

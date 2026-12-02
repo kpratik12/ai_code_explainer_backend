@@ -1,0 +1,106 @@
+{
+  "id": "javascript_logging_wrapper",
+  "language": "javascript",
+  "description": "A decorator-style higher-order function that logs around a call.",
+  "tags": [
+    "decorators",
+    "higher-order functions"
+  ],
+  "code": "function withLogging(fn) {\n  return function (...args) {\n    console.log(`Calling ${fn.name}`);\n    const result = fn(...args);\n    console.log(`Finished ${fn.name}`);\n    return result;\n  };\n}\n\nfunction add(a, b) {\n  return a + b;\n}\n\nconst loggedAdd = withLogging(add);\n",
+  "expected": {
+    "syntax_error": false,
+    "segment_kinds": [
+      "function",
+      "return",
+      "call",
+      "assignment",
+      "call",
+      "return",
+      "function",
+      "return",
+      "assignment"
+    ],
+    "expected_segments": [
+      {
+        "id": "seg_1",
+        "kind": "function",
+        "name": "withLogging"
+      },
+      {
+        "id": "seg_2",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_4",
+        "kind": "assignment",
+        "name": "result"
+      },
+      {
+        "id": "seg_6",
+        "kind": "return",
+        "name": null
+      },
+      {
+        "id": "seg_7",
+        "kind": "function",
+        "name": "add"
+      },
+      {
+        "id": "seg_9",
+        "kind": "assignment",
+        "name": "loggedAdd"
+      }
+    ],
+    "must_mention": [
+      {
+        "fact": "withLogging wraps a function",
+        "any_of": [
+          "wrap",
+          "decorat",
+          "higher-order"
+        ]
+      },
+      {
+        "fact": "It logs before and after the call",
+        "any_of": [
+          "before and after",
+          "before",
+          "after",
+          "calling",
+          "finished"
+        ]
+      },
+      {
+        "fact": "It returns the wrapped function's result",
+        "any_of": [
+          "returns the result",
+          "returns its result",
+          "passes through",
+          "return value",
+          "result of",
+          "returns result"
+        ]
+      },
+      {
+        "fact": "loggedAdd is the wrapped add",
+        "any_of": [
+          "loggedadd"
+        ]
+      }
+    ],
+    "must_not_mention": [
+      {
+        "trap": "Claims it changes add, caches or retries",
+        "any_of": [
+          "modifies add",
+          "changes add",
+          "mutates",
+          "caches",
+          "memoiz",
+          "retries"
+        ]
+      }
+    ]
+  }
+}
