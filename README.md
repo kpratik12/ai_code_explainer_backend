@@ -29,7 +29,7 @@ The core of this service is parsing code and checking LLM output against the par
 - **One model definition drives validation, the LLM schema and the API contract.** Pydantic v2 models validate requests, generate the strict JSON schemas sent to Groq's structured outputs (`app/llm/schemas.py`), and parse the model's reply. FastAPI turns the same models into `openapi.json`, from which the frontend generates its TypeScript types. In Node.js this needs several libraries wired together, for example zod plus zod-to-json-schema plus an OpenAPI generator.
 - **The validator is the product.** Checking segment IDs, identifiers and sentence counts against the AST is data-heavy logic. Pydantic, `mypy --strict` and pytest/hypothesis cover it well. Evals (`evals/`) live in the same language and reuse the same code.
 - **Async fits the workload.** Requests mostly wait on Groq. FastAPI with one Uvicorn worker handles that concurrency in one process. This matches the SQLite single-writer design: one process, one `asyncio.Lock` for writes. CPU-heavy parsing moves to a thread with `anyio.to_thread`.
-- **The pieces we need are mature in Python.** These are SQLAlchemy 2 async with Alembic migrations, the SQLite online-backup API (`sqlite3.Connection.backup`), the official `groq` SDK, slowapi, and structlog.
+- **The pieces we need are mature in Python.** These are SQLAlchemy 2 async with Alembic migrations, the SQLite online-backup API (`sqlite3.Connection.backup`), the official `groq` SDK, slowapi, and structlog..
 
 The trade-offs:
 
